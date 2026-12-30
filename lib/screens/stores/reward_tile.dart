@@ -1,40 +1,42 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/app_state.dart';
-import '../../data/models.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/app_button.dart';
+import '../../widgets/format_number.dart';
+
+enum RewardAvailability { ready, notEnoughPoints, claimed, noneLeft, guest }
 
 class RewardTile extends StatelessWidget {
-  const RewardTile({super.key, required this.store, required this.reward, required this.onRedeem});
+  const RewardTile({
+    super.key,
+    required this.name,
+    required this.points,
+    required this.stock,
+    required this.availability,
+    required this.onRedeem,
+    this.condition,
+    this.pointsToGo = 0,
+  });
 
-  final Store store;
-  final Reward reward;
+  final String name;
+  final int points;
+  final String stock;
+  final RewardAvailability availability;
   final VoidCallback onRedeem;
-
-  String _stockMessage(AppState state, RewardAvailability availability) {
-    return switch (availability) {
-      RewardAvailability.claimed =>
-        'Get it again on ${monthAndDay(state.nextClaimDate(store, reward)!)}',
-      RewardAvailability.noneLeft => 'None left this month',
-      _ => '${state.stockLeft(store, reward)} left this month',
-    };
-  }
+  final String? condition;
+  final int pointsToGo;
 
   @override
   Widget build(BuildContext context) {
-    final state = AppStateScope.of(context);
-    final availability = state.availabilityOf(store, reward);
-    final isGuest = !state.isLoggedIn;
-    final canRedeem = availability == RewardAvailability.ready;
-    final condition = reward.condition;
+    final isHighlighted =
+        availability == RewardAvailability.ready || availability == RewardAvailability.guest;
 
     return Container(
       constraints: const BoxConstraints(minHeight: 80),
       padding: const EdgeInsets.fromLTRB(16, 9, 10, 9),
       decoration: BoxDecoration(
-        color: canRedeem || isGuest ? AppColors.warmCream : AppColors.mutedCard,
+        color: isHighlighted ? AppColors.warmCream : AppColors.mutedCard,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
@@ -43,13 +45,10 @@ class RewardTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(reward.name, style: AppText.bodyBold.copyWith(height: 1.3)),
-                Text('${formatNumber(reward.points)} points', style: AppText.small),
-                if (condition != null) Text(condition, style: AppText.small),
-                Text(
-                  _stockMessage(state, availability),
-                  style: AppText.small.copyWith(color: AppColors.greyText),
-                ),
+                Text(name, style: AppText.bodyBold.copyWith(height: 1.3)),
+                Text('${formatNumber(points)} points', style: AppText.small),
+                if (condition != null) Text(condition!, style: AppText.small),
+                Text(stock, style: AppText.small.copyWith(color: AppColors.greyText)),
               ],
             ),
           ),
@@ -63,12 +62,9 @@ class RewardTile extends StatelessWidget {
               isExpanded: false,
               onPressed: onRedeem,
             ),
-            RewardAvailability.notEnoughPoints when isGuest => const SizedBox.shrink(),
-            RewardAvailability.notEnoughPoints => _StatusLabel(
-              '${formatNumber(reward.points - state.points)} to go',
-            ),
+            RewardAvailability.notEnoughPoints => _StatusLabel('${formatNumber(pointsToGo)} to go'),
             RewardAvailability.claimed => const _StatusLabel('Claimed'),
-            RewardAvailability.noneLeft => const SizedBox.shrink(),
+            RewardAvailability.noneLeft || RewardAvailability.guest => const SizedBox.shrink(),
           },
         ],
       ),

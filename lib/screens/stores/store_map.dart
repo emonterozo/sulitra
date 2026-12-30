@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/models.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/app_art.dart';
 import '../../widgets/app_icon.dart';
@@ -11,16 +10,14 @@ import 'store_pin.dart';
 class StoreMap extends StatefulWidget {
   const StoreMap({
     super.key,
-    required this.stores,
-    required this.onStoreTap,
-    required this.onVisibleCountChanged,
+    required this.pins,
     required this.bottomInset,
+    this.onVisibleCountChanged,
   });
 
-  final List<Store> stores;
-  final ValueChanged<Store> onStoreTap;
-  final ValueChanged<int> onVisibleCountChanged;
+  final List<StorePin> pins;
   final double bottomInset;
+  final ValueChanged<int>? onVisibleCountChanged;
 
   @override
   State<StoreMap> createState() => _StoreMapState();
@@ -28,8 +25,6 @@ class StoreMap extends StatefulWidget {
 
 class _StoreMapState extends State<StoreMap> {
   static const _mapSize = Size(390, 556);
-  static const _pinScale = 1.1043;
-  static const _pinShift = 20.3;
   static const _userPosition = Offset(168, 342);
   static const _focusScale = 1.6;
 
@@ -59,9 +54,7 @@ class _StoreMapState extends State<StoreMap> {
   double get _baseScale =>
       math.max(_viewport.width / _mapSize.width, _viewport.height / _mapSize.height);
 
-  Offset _pinPosition(MapPoint point) {
-    return Offset(point.x * _pinScale - _pinShift, point.y * _pinScale) * _baseScale;
-  }
+  Offset _pinPosition(Offset point) => point * _baseScale;
 
   void _reportAfterLayout() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -74,14 +67,10 @@ class _StoreMapState extends State<StoreMap> {
       _controller.toScene(Offset.zero),
       _controller.toScene(_viewport.bottomRight(Offset.zero)),
     );
-    final count = widget.stores
-        .map((store) => store.mapPoint)
-        .nonNulls
-        .where((point) => area.contains(_pinPosition(point)))
-        .length;
+    final count = widget.pins.where((pin) => area.contains(_pinPosition(pin.position))).length;
     if (count == _visibleCount) return;
     _visibleCount = count;
-    widget.onVisibleCountChanged(count);
+    widget.onVisibleCountChanged?.call(count);
   }
 
   void _centerOnUser() {
@@ -130,17 +119,16 @@ class _StoreMapState extends State<StoreMap> {
                       top: _userPosition.dy * _baseScale - 24,
                       child: _FixedSize(controller: _controller, child: const _UserDot()),
                     ),
-                    for (final store in widget.stores)
-                      if (store.mapPoint case final point?)
-                        Positioned(
-                          left: _pinPosition(point).dx - StorePin.width / 2,
-                          top: _pinPosition(point).dy - StorePin.tipOffset,
-                          child: _FixedSize(
-                            controller: _controller,
-                            alignment: StorePin.tipAlignment,
-                            child: StorePin(store: store, onTap: () => widget.onStoreTap(store)),
-                          ),
+                    for (final pin in widget.pins)
+                      Positioned(
+                        left: _pinPosition(pin.position).dx - StorePin.width / 2,
+                        top: _pinPosition(pin.position).dy - StorePin.tipOffset,
+                        child: _FixedSize(
+                          controller: _controller,
+                          alignment: StorePin.tipAlignment,
+                          child: pin,
                         ),
+                      ),
                   ],
                 ),
               ),

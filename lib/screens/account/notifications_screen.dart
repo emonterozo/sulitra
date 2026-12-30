@@ -1,15 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/app_state.dart';
-import '../../data/models.dart';
-import '../../data/sample_data.dart';
-import '../../navigation.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/app_page.dart';
 import '../../widgets/segmented_tabs.dart';
 import '../../widgets/tag.dart';
-import '../rewards/my_rewards_screen.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -19,24 +14,18 @@ class NotificationsScreen extends StatefulWidget {
 }
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
-  int _tab = 0;
+  static const _settings = [
+    ('Reward reminders', 'Before a reward expires'),
+    ('Daily puzzle', 'Free hint and streak'),
+    ('New stores', 'When one joins nearby'),
+    ('Store promos', 'Offers from partner stores'),
+  ];
 
-  void _open(AppNotification notification) {
-    AppStateScope.read(context).readNotification(notification);
-    switch (notification.target) {
-      case NotificationTarget.play:
-        goToTab(context, AppTab.play);
-      case NotificationTarget.stores:
-        goToTab(context, AppTab.stores);
-      case NotificationTarget.myRewards:
-        openPageFromHome(context, const MyRewardsScreen());
-    }
-  }
+  final _isOn = [true, true, true, false];
+  int _tab = 0;
 
   @override
   Widget build(BuildContext context) {
-    final state = AppStateScope.of(context);
-
     return AppPage(
       title: 'Notifications',
       titleGap: 18,
@@ -53,8 +42,26 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           Column(
             spacing: 10,
             children: [
-              for (final notification in state.notifications)
-                _NotificationCard(notification: notification, onTap: () => _open(notification)),
+              NotificationCard(
+                title: 'Your reward is waiting',
+                message: 'Use your three free pandesal by January 5.',
+                time: 'Today, 9:00 AM',
+                isNew: true,
+                onTap: () {},
+              ),
+              NotificationCard(
+                title: 'Your free hint is ready',
+                message: 'Keep your 5-day streak going.',
+                time: 'Today, 8:00 AM',
+                isNew: true,
+                onTap: () {},
+              ),
+              NotificationCard(
+                title: 'New store near you',
+                message: 'Nena Laundry just joined, 1.6 km away.',
+                time: 'December 27',
+                onTap: () {},
+              ),
             ],
           )
         else
@@ -66,11 +73,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             ),
             child: Column(
               children: [
-                for (final (index, option) in SampleData.notificationOptions.indexed)
-                  _SettingRow(
-                    option: option,
-                    isOn: state.notificationSettings[index],
-                    onChanged: () => state.toggleNotificationSetting(index),
+                for (final (index, (name, detail)) in _settings.indexed)
+                  NotificationSettingRow(
+                    name: name,
+                    detail: detail,
+                    isOn: _isOn[index],
+                    onChanged: (value) => setState(() => _isOn[index] = value),
                   ),
               ],
             ),
@@ -80,11 +88,21 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 }
 
-class _NotificationCard extends StatelessWidget {
-  const _NotificationCard({required this.notification, required this.onTap});
+class NotificationCard extends StatelessWidget {
+  const NotificationCard({
+    super.key,
+    required this.title,
+    required this.message,
+    required this.time,
+    required this.onTap,
+    this.isNew = false,
+  });
 
-  final AppNotification notification;
+  final String title;
+  final String message;
+  final String time;
   final VoidCallback onTap;
+  final bool isNew;
 
   @override
   Widget build(BuildContext context) {
@@ -103,21 +121,15 @@ class _NotificationCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(notification.title, style: AppText.cardTitle),
+                    Text(title, style: AppText.cardTitle),
                     const SizedBox(height: 2),
-                    Text(notification.message, style: AppText.detail),
+                    Text(message, style: AppText.detail),
                     const SizedBox(height: 4),
-                    Text(
-                      notification.time,
-                      style: AppText.small.copyWith(color: AppColors.greyText),
-                    ),
+                    Text(time, style: AppText.small.copyWith(color: AppColors.greyText)),
                   ],
                 ),
               ),
-              if (notification.isNew) ...[
-                const SizedBox(width: 12),
-                const Tag('New', fontSize: 14, radius: 8),
-              ],
+              if (isNew) ...[const SizedBox(width: 12), const Tag('New', fontSize: 14, radius: 8)],
             ],
           ),
         ),
@@ -126,12 +138,19 @@ class _NotificationCard extends StatelessWidget {
   }
 }
 
-class _SettingRow extends StatelessWidget {
-  const _SettingRow({required this.option, required this.isOn, required this.onChanged});
+class NotificationSettingRow extends StatelessWidget {
+  const NotificationSettingRow({
+    super.key,
+    required this.name,
+    required this.detail,
+    required this.isOn,
+    required this.onChanged,
+  });
 
-  final NotificationOption option;
+  final String name;
+  final String detail;
   final bool isOn;
-  final VoidCallback onChanged;
+  final ValueChanged<bool> onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -144,15 +163,15 @@ class _SettingRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(option.name, style: AppText.bodyBold),
-                  Text(option.detail, style: AppText.small.copyWith(color: AppColors.greyText)),
+                  Text(name, style: AppText.bodyBold),
+                  Text(detail, style: AppText.small.copyWith(color: AppColors.greyText)),
                 ],
               ),
             ),
             const SizedBox(width: 14),
             Switch(
               value: isOn,
-              onChanged: (_) => onChanged(),
+              onChanged: onChanged,
               activeTrackColor: AppColors.teal,
               inactiveTrackColor: AppColors.inactive,
               thumbColor: const WidgetStatePropertyAll(AppColors.white),

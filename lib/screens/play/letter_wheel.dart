@@ -4,29 +4,40 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_colors.dart';
 import '../../widgets/letter_tile.dart';
-import 'puzzle_game.dart';
 
 class LetterWheel extends StatelessWidget {
-  const LetterWheel({super.key, required this.game});
+  const LetterWheel({
+    super.key,
+    required this.letters,
+    required this.picked,
+    required this.onLetterTap,
+    required this.onSwipeStart,
+    required this.onSwipeOver,
+    required this.onSwipeEnd,
+  });
 
   static const size = 232.0;
   static const _radius = 74.0;
   static const _touchRadius = 34.0;
 
-  final PuzzleGame game;
+  final List<String> letters;
+  final List<int> picked;
+  final ValueChanged<int> onLetterTap;
+  final VoidCallback onSwipeStart;
+  final ValueChanged<int> onSwipeOver;
+  final VoidCallback onSwipeEnd;
 
-  double get _tileSize => game.order.length > 5 ? 52 : 60;
+  double get _tileSize => letters.length > 5 ? 52 : 60;
 
-  Offset _positionOf(int letter) {
-    final slot = game.order.indexOf(letter);
-    final angle = -math.pi / 2 + 2 * math.pi * slot / game.order.length;
+  Offset _positionOf(int index) {
+    final angle = -math.pi / 2 + 2 * math.pi * index / letters.length;
     return Offset(size / 2 + _radius * math.cos(angle), size / 2 + _radius * math.sin(angle));
   }
 
   int? _letterAt(Offset position) {
-    for (final letter in game.order) {
-      if ((_positionOf(letter) - position).distance <= _touchRadius) {
-        return letter;
+    for (var i = 0; i < letters.length; i++) {
+      if ((_positionOf(i) - position).distance <= _touchRadius) {
+        return i;
       }
     }
     return null;
@@ -34,12 +45,12 @@ class LetterWheel extends StatelessWidget {
 
   void _swipe(Offset position) {
     final letter = _letterAt(position);
-    if (letter != null) game.swipeOver(letter);
+    if (letter != null) onSwipeOver(letter);
   }
 
   void _tap(Offset position) {
     final letter = _letterAt(position);
-    if (letter != null) game.tapLetter(letter);
+    if (letter != null) onLetterTap(letter);
   }
 
   @override
@@ -48,37 +59,35 @@ class LetterWheel extends StatelessWidget {
       onTapUp: (details) => _tap(details.localPosition),
       onPanDown: (_) {},
       onPanStart: (details) {
-        game.startSwipe();
+        onSwipeStart();
         _swipe(details.localPosition);
       },
       onPanUpdate: (details) => _swipe(details.localPosition),
-      onPanEnd: (_) => game.endSwipe(),
+      onPanEnd: (_) => onSwipeEnd(),
       onPanCancel: () {},
       child: Container(
         width: size,
         height: size,
         decoration: const BoxDecoration(color: AppColors.warmCream, shape: BoxShape.circle),
         child: CustomPaint(
-          painter: _WordLinePainter([for (final letter in game.picked) _positionOf(letter)]),
+          painter: _WordLinePainter([for (final index in picked) _positionOf(index)]),
           child: Stack(
             children: [
-              for (final letter in game.order)
+              for (final (index, letter) in letters.indexed)
                 Positioned(
-                  left: _positionOf(letter).dx - _tileSize / 2,
-                  top: _positionOf(letter).dy - _tileSize / 2,
+                  left: _positionOf(index).dx - _tileSize / 2,
+                  top: _positionOf(index).dy - _tileSize / 2,
                   child: Semantics(
                     button: true,
-                    selected: game.picked.contains(letter),
-                    onTap: () => game.tapLetter(letter),
+                    selected: picked.contains(index),
+                    onTap: () => onLetterTap(index),
                     child: LetterTile(
-                      game.puzzle.letters[letter],
+                      letter,
                       size: _tileSize,
                       fontSize: _tileSize > 52 ? 32 : 28,
                       radius: 16,
-                      color: game.picked.contains(letter) ? AppColors.teal : AppColors.white,
-                      foreground: game.picked.contains(letter)
-                          ? AppColors.white
-                          : AppColors.deepTeal,
+                      color: picked.contains(index) ? AppColors.teal : AppColors.white,
+                      foreground: picked.contains(index) ? AppColors.white : AppColors.deepTeal,
                     ),
                   ),
                 ),

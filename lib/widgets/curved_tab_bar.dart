@@ -2,10 +2,11 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../data/models.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
 import 'app_icon.dart';
+
+enum AppTab { play, stores, account }
 
 class CurvedTabBar extends StatelessWidget {
   const CurvedTabBar({super.key, required this.selected, required this.onSelected});

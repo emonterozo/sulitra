@@ -1,11 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../navigation.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/app_art.dart';
 import '../../widgets/app_button.dart';
-import '../account/sign_up_screen.dart';
 
 class LevelCard extends StatelessWidget {
   const LevelCard({
@@ -15,6 +13,7 @@ class LevelCard extends StatelessWidget {
     required this.points,
     this.message,
     required this.onPlay,
+    required this.onSignUp,
   });
 
   final int level;
@@ -22,6 +21,7 @@ class LevelCard extends StatelessWidget {
   final int points;
   final String? message;
   final VoidCallback onPlay;
+  final VoidCallback onSignUp;
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +79,7 @@ class LevelCard extends StatelessWidget {
               style: AppText.small.copyWith(color: AppColors.softGreen),
             )
           else
-            const _SignUpPrompt(),
+            _SignUpPrompt(onTap: onSignUp),
         ],
       ),
     );
@@ -87,13 +87,15 @@ class LevelCard extends StatelessWidget {
 }
 
 class _SignUpPrompt extends StatelessWidget {
-  const _SignUpPrompt();
+  const _SignUpPrompt({required this.onTap});
+
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => openPage<void>(context, const SignUpScreen()),
+      onTap: onTap,
       child: Text.rich(
         const TextSpan(
           text: 'Sign up',

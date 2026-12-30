@@ -1,27 +1,31 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/app_state.dart';
-import '../../data/models.dart';
-import '../../navigation.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/app_art.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/tag.dart';
-import '../rewards/claim_flow.dart';
-import '../rewards/reward_qr_screen.dart';
+
+enum PromoStatus { ready, locked, claimed, used, noneLeft }
 
 class PromoCard extends StatelessWidget {
-  const PromoCard({super.key, required this.store, required this.promo});
+  const PromoCard({
+    super.key,
+    required this.status,
+    required this.name,
+    required this.reason,
+    required this.detail,
+    required this.onPressed,
+  });
 
-  final Store store;
-  final Promo promo;
+  final PromoStatus status;
+  final String name;
+  final String reason;
+  final String detail;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    final state = AppStateScope.of(context);
-    final status = state.promoStatusOf(store, promo);
-    final claimed = state.claimedPromo(store, promo);
     final isOver = status == PromoStatus.noneLeft;
     final foreground = isOver ? AppColors.deepTeal : AppColors.white;
 
@@ -46,24 +50,18 @@ class PromoCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      promo.name,
+                      name,
                       style: AppText.section.copyWith(fontSize: 22, height: 1.2, color: foreground),
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      promo.reason,
+                      reason,
                       style: AppText.detail.copyWith(
                         color: isOver ? AppColors.greyText : AppColors.softGreen,
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(switch (status) {
-                      PromoStatus.noneLeft => 'All ${promo.total} were claimed',
-                      PromoStatus.claimed || PromoStatus.used => claimed!.dateLabel,
-                      _ =>
-                        'Ends ${promo.endDate}, '
-                            '${promo.monthlyStock} left',
-                    }, style: AppText.label.copyWith(color: foreground)),
+                    Text(detail, style: AppText.label.copyWith(color: foreground)),
                   ],
                 ),
               ),
@@ -77,14 +75,7 @@ class PromoCard extends StatelessWidget {
           ),
           if (status case PromoStatus.ready || PromoStatus.locked || PromoStatus.claimed) ...[
             const SizedBox(height: 16),
-            _PromoButton(
-              status: status,
-              onPressed: () => switch (status) {
-                PromoStatus.locked => goToTab(context, AppTab.play),
-                PromoStatus.claimed => openPage<void>(context, RewardQrScreen(claimed: claimed!)),
-                _ => ClaimFlow.start(context, store, promo),
-              },
-            ),
+            _PromoButton(status: status, onPressed: onPressed),
           ],
         ],
       ),

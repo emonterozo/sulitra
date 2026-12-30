@@ -1,73 +1,62 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/app_state.dart';
-import '../../data/models.dart';
-import '../../data/sample_data.dart';
-import '../../navigation.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/app_button.dart';
-import '../../widgets/app_link.dart';
 import '../../widgets/app_page.dart';
 import '../../widgets/qr_code_view.dart';
-import 'reward_used_screen.dart';
 
 class RewardQrScreen extends StatelessWidget {
-  const RewardQrScreen({super.key, required this.claimed});
+  const RewardQrScreen({super.key});
 
-  static const _visitRule = 'One reward per store visit';
-
-  final ClaimedReward claimed;
-
-  void _simulateScan(BuildContext context) {
-    AppStateScope.read(context).markUsed(claimed);
-    openPageFromHome(context, RewardUsedScreen(claimed: claimed));
-  }
+  static const String _rewardName = 'Three free pandesal';
+  static const String _storeName = 'Kanto Bakery';
+  static const String _qrData = 'SULITRA-S01K200';
+  static const String _code = 'S01K200';
+  static const String _expiryDate = 'January 5';
+  static const String _pointsMessage = '200 points reserved, 450 left';
 
   @override
   Widget build(BuildContext context) {
-    final points = AppStateScope.of(context).points;
-
     return AppPage(
       background: AppColors.softGreen,
-      bottom: AppButton(
-        label: 'Back to stores',
-        height: 56,
-        fontSize: 20,
-        onPressed: () => goToTab(context, AppTab.stores),
-      ),
+      bottom: AppButton(label: 'Back to stores', height: 56, fontSize: 20, onPressed: () {}),
       children: [
         const SizedBox(height: 20),
         Text('Let staff scan this', style: AppText.hero.copyWith(fontSize: 34, height: 1.2)),
         const SizedBox(height: 18),
-        _RewardTicket(claimed: claimed),
+        _RewardTicket(
+          rewardName: _rewardName,
+          storeName: _storeName,
+          qrData: _qrData,
+          code: _code,
+          expiryDate: _expiryDate,
+        ),
         const SizedBox(height: 20),
         Text(
-          claimed.isPromo
-              ? 'Free promo, no points used\n$_visitRule'
-              : '${claimed.reward.points} points reserved, $points left\n'
-                    '$_visitRule',
+          '$_pointsMessage\nOne reward per store visit',
           textAlign: TextAlign.center,
           style: AppText.body,
         ),
-        if (SampleData.showDemoNotes)
-          Center(
-            child: AppLink(
-              label: 'Demo only: see what happens after the scan',
-              fontSize: 15,
-              color: AppColors.deepTeal,
-              onTap: () => _simulateScan(context),
-            ),
-          ),
       ],
     );
   }
 }
 
 class _RewardTicket extends StatelessWidget {
-  const _RewardTicket({required this.claimed});
+  const _RewardTicket({
+    required this.rewardName,
+    required this.storeName,
+    required this.qrData,
+    required this.code,
+    required this.expiryDate,
+  });
 
-  final ClaimedReward claimed;
+  final String rewardName;
+  final String storeName;
+  final String qrData;
+  final String code;
+  final String expiryDate;
 
   @override
   Widget build(BuildContext context) {
@@ -83,11 +72,11 @@ class _RewardTicket extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  claimed.reward.name,
+                  rewardName,
                   style: AppText.pageTitle.copyWith(fontSize: 28, height: 1.15, letterSpacing: 0),
                 ),
                 const SizedBox(height: 6),
-                Text(claimed.storeName, style: AppText.body.copyWith(fontSize: 18, height: 1.4)),
+                Text(storeName, style: AppText.body.copyWith(fontSize: 18, height: 1.4)),
               ],
             ),
           ),
@@ -96,14 +85,14 @@ class _RewardTicket extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(24, 24, 24, 22),
             child: Column(
               children: [
-                QrCodeView(data: claimed.qrData),
+                QrCodeView(data: qrData),
                 const SizedBox(height: 26),
                 Text.rich(
                   TextSpan(
                     text: "Can't scan? Use code ",
                     children: [
                       TextSpan(
-                        text: claimed.code,
+                        text: code,
                         style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.5),
                       ),
                     ],
@@ -113,7 +102,7 @@ class _RewardTicket extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Works once. Expires ${claimed.date}.',
+                  'Works once. Expires $expiryDate.',
                   textAlign: TextAlign.center,
                   style: AppText.detail,
                 ),

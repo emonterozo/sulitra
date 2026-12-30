@@ -1,66 +1,59 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/app_state.dart';
-import '../../data/models.dart';
-import '../../navigation.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
-import '../../validators.dart';
 import '../../widgets/app_back_button.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_icon.dart';
 import '../../widgets/app_link.dart';
+import '../../widgets/format_number.dart';
 import '../../widgets/menu_card.dart';
-import '../account/sign_up_screen.dart';
-import '../rewards/claim_flow.dart';
 import 'photo_gallery.dart';
 import 'promo_card.dart';
 import 'reward_tile.dart';
 import 'store_hours.dart';
 
-class StoreDetailsScreen extends StatefulWidget {
-  const StoreDetailsScreen({super.key, required this.store, this.claimOnOpen});
+class StoreDetailsScreen extends StatelessWidget {
+  const StoreDetailsScreen({super.key});
 
-  final Store store;
-  final Reward? claimOnOpen;
-
-  @override
-  State<StoreDetailsScreen> createState() => _StoreDetailsScreenState();
-}
-
-class _StoreDetailsScreenState extends State<StoreDetailsScreen> {
-  Store get store => widget.store;
-
-  @override
-  void initState() {
-    super.initState();
-    final reward = widget.claimOnOpen;
-    if (reward == null) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (mounted) await ClaimFlow.start(context, store, reward);
-    });
-  }
-
-  Future<void> _call() async {
-    await openLink(context, Uri(scheme: 'tel', path: digitsOnly(store.mobile)));
-  }
-
-  Future<void> _openDirections() async {
-    await openLink(
-      context,
-      Uri.https('www.google.com', '/maps/search/', {
-        'api': '1',
-        'query': '${store.name}, ${store.address}',
-      }),
-    );
-  }
+  static final _photos = [
+    for (final name in const ['storefront', 'fresh_pandesal', 'counter', 'ensaymada_coffee'])
+      SvgPicture.asset('assets/sample_stores/$name.svg', fit: BoxFit.cover),
+  ];
+  static const bool _isGuest = false;
+  static const String _name = 'Kanto Bakery';
+  static const String _about = 'Neighborhood bakery with fresh pandesal every morning. 350 m away.';
+  static const String _openLabel = 'Open now, closes at 7 PM';
+  static const bool _isOpen = true;
+  static const List<AmenityLabel> _amenities = [
+    AmenityLabel(icon: 'parking', label: 'Parking, 6 slots'),
+    AmenityLabel(icon: 'dine_in', label: 'Dine-in, 12 seats'),
+    AmenityLabel(icon: 'wheelchair', label: 'Wheelchair ramp'),
+    AmenityLabel(icon: 'wifi', label: 'Free Wi-Fi'),
+    AmenityLabel(icon: 'payment', label: 'Cash and e-wallet'),
+    AmenityLabel(icon: 'restroom', label: 'Restroom'),
+  ];
+  static const List<HoursRow> _hours = [
+    HoursRow(day: 'Monday', hours: '6 AM to 7 PM'),
+    HoursRow(day: 'Tuesday', hours: '6 AM to 7 PM'),
+    HoursRow(day: 'Wednesday', hours: '6 AM to 7 PM'),
+    HoursRow(day: 'Thursday', hours: '6 AM to 7 PM', isToday: true),
+    HoursRow(day: 'Friday', hours: '6 AM to 7 PM'),
+    HoursRow(day: 'Saturday', hours: '6 AM to 8 PM'),
+    HoursRow(day: 'Sunday', hours: '7 AM to 12 PM'),
+  ];
+  static const List<ContactRow> _contacts = [
+    ContactRow(icon: 'phone', label: 'Mobile', value: '0900 000 0000'),
+    ContactRow(icon: 'phone', label: 'Landline', value: '(02) 8000 0000'),
+    ContactRow(icon: 'email', label: 'Email', value: 'hello@kantobakery.example'),
+    ContactRow(icon: 'location_pin', label: 'Address', value: '12 Mabini St, near Plaza Park'),
+  ];
+  static const int _points = 640;
+  static const String _hoursNote = 'Closed on January 1';
 
   @override
   Widget build(BuildContext context) {
-    final state = AppStateScope.of(context);
-    final rewardCount = store.rewards.length;
-    final promo = store.promo;
-
     return Scaffold(
       body: Stack(
         children: [
@@ -69,97 +62,134 @@ class _StoreDetailsScreenState extends State<StoreDetailsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                PhotoGallery(store: store),
+                PhotoGallery(storeName: _name, photos: _photos),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const SizedBox(height: 18),
-                      Text(
-                        store.name,
-                        style: AppText.pageTitle.copyWith(fontSize: 31, height: 1.15),
-                      ),
+                      Text(_name, style: AppText.pageTitle.copyWith(fontSize: 31, height: 1.15)),
                       const SizedBox(height: 4),
-                      Text(
-                        '${store.about} ${store.distance} away.',
-                        style: AppText.detail.copyWith(height: 1.45),
-                      ),
+                      Text(_about, style: AppText.detail.copyWith(height: 1.45)),
                       const SizedBox(height: 4),
-                      OpenStatus(hours: store.hours),
+                      OpenStatus(label: _openLabel, isOpen: _isOpen),
                       const SizedBox(height: 14),
                       Row(
                         spacing: 10,
                         children: [
                           Expanded(
-                            child: _ContactButton(icon: 'phone', label: 'Call', onPressed: _call),
+                            child: _ContactButton(icon: 'phone', label: 'Call', onPressed: () {}),
                           ),
                           Expanded(
                             child: _ContactButton(
                               icon: 'location_pin',
                               label: 'Directions',
-                              onPressed: _openDirections,
+                              onPressed: () {},
                             ),
                           ),
                         ],
                       ),
-                      if (promo != null) ...[
-                        const SizedBox(height: 18),
-                        PromoCard(store: store, promo: promo),
-                      ],
+                      const SizedBox(height: 18),
+                      PromoCard(
+                        status: PromoStatus.ready,
+                        name: 'Free brewed coffee',
+                        reason: 'Anniversary treat',
+                        detail: 'Ends January 16, 42 left',
+                        onPressed: () {},
+                      ),
                       _SectionTitle(
-                        rewardCount == 1 ? '1 reward' : '$rewardCount rewards',
-                        trailing: state.isLoggedIn
+                        '5 rewards',
+                        trailing: !_isGuest
                             ? Text(
-                                'You have ${formatNumber(state.points)} points',
+                                'You have ${formatNumber(_points)} points',
                                 style: AppText.detail,
                               )
                             : AppLink(
                                 label: 'Sign up to earn points',
                                 fontSize: 16,
                                 height: 28,
-                                onTap: () => openPage<void>(context, const SignUpScreen()),
+                                onTap: () {},
                               ),
                       ),
                       const SizedBox(height: 10),
                       Column(
                         spacing: 8,
                         children: [
-                          for (final reward in store.rewards)
-                            RewardTile(
-                              store: store,
-                              reward: reward,
-                              onRedeem: () => ClaimFlow.start(context, store, reward),
-                            ),
+                          RewardTile(
+                            name: 'Three free pandesal',
+                            points: 200,
+                            stock: '12 left this month',
+                            availability: _isGuest
+                                ? RewardAvailability.guest
+                                : RewardAvailability.ready,
+                            onRedeem: () {},
+                          ),
+                          RewardTile(
+                            name: 'Free ensaymada',
+                            points: 350,
+                            stock: 'Get it again on January 6',
+                            availability: _isGuest
+                                ? RewardAvailability.guest
+                                : RewardAvailability.claimed,
+                            onRedeem: () {},
+                          ),
+                          RewardTile(
+                            name: 'Free coffee with bread',
+                            points: 500,
+                            stock: 'None left this month',
+                            availability: _isGuest
+                                ? RewardAvailability.guest
+                                : RewardAvailability.noneLeft,
+                            onRedeem: () {},
+                          ),
+                          RewardTile(
+                            name: '20% off any cake',
+                            points: 900,
+                            stock: '10 left this month',
+                            condition: 'Spend ₱450, save up to ₱90',
+                            pointsToGo: 260,
+                            availability: _isGuest
+                                ? RewardAvailability.guest
+                                : RewardAvailability.notEnoughPoints,
+                            onRedeem: () {},
+                          ),
+                          RewardTile(
+                            name: 'Free slice of cake',
+                            points: 1200,
+                            stock: '5 left this month',
+                            pointsToGo: 560,
+                            availability: _isGuest
+                                ? RewardAvailability.guest
+                                : RewardAvailability.notEnoughPoints,
+                            onRedeem: () {},
+                          ),
                         ],
                       ),
                       const _SectionTitle('Good to know'),
                       const SizedBox(height: 12),
-                      _AmenityGrid(amenities: store.amenities),
+                      _AmenityGrid(amenities: _amenities),
                       const _SectionTitle('Store hours'),
                       const SizedBox(height: 10),
-                      StoreHours(hours: store.hours, note: store.closedNote),
+                      ..._hours,
+                      ...[
+                        const SizedBox(height: 8),
+                        Text(_hoursNote, style: AppText.small.copyWith(color: AppColors.greyText)),
+                      ],
                       const _SectionTitle('Contact'),
                       const SizedBox(height: 6),
-                      DividedColumn(
-                        children: [
-                          _ContactRow('phone', 'Mobile', store.mobile),
-                          _ContactRow('phone', 'Landline', store.landline),
-                          _ContactRow('email', 'Email', store.email),
-                          _ContactRow('location_pin', 'Address', store.address),
-                        ],
-                      ),
+                      DividedColumn(children: _contacts),
                     ],
                   ),
                 ),
               ],
             ),
           ),
-          const Positioned(
+          Positioned(
             left: 20,
             top: 0,
             child: SafeArea(
-              child: Padding(padding: EdgeInsets.only(top: 8), child: AppBackButton()),
+              child: Padding(padding: const EdgeInsets.only(top: 8), child: AppBackButton()),
             ),
           ),
         ],
@@ -214,7 +244,7 @@ class _ContactButton extends StatelessWidget {
 class _AmenityGrid extends StatelessWidget {
   const _AmenityGrid({required this.amenities});
 
-  final List<Amenity> amenities;
+  final List<AmenityLabel> amenities;
 
   @override
   Widget build(BuildContext context) {
@@ -225,16 +255,7 @@ class _AmenityGrid extends StatelessWidget {
           runSpacing: 14,
           children: [
             for (final amenity in amenities)
-              SizedBox(
-                width: (constraints.maxWidth - 10) / 2,
-                child: Row(
-                  children: [
-                    AppIcon(amenity.icon, size: 22, color: AppColors.teal),
-                    const SizedBox(width: 8),
-                    Expanded(child: Text(amenity.label, style: AppText.small)),
-                  ],
-                ),
-              ),
+              SizedBox(width: (constraints.maxWidth - 10) / 2, child: amenity),
           ],
         );
       },
@@ -242,8 +263,8 @@ class _AmenityGrid extends StatelessWidget {
   }
 }
 
-class _ContactRow extends StatelessWidget {
-  const _ContactRow(this.icon, this.label, this.value);
+class ContactRow extends StatelessWidget {
+  const ContactRow({super.key, required this.icon, required this.label, required this.value});
 
   final String icon;
   final String label;
@@ -268,6 +289,24 @@ class _ContactRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class AmenityLabel extends StatelessWidget {
+  const AmenityLabel({super.key, required this.icon, required this.label});
+
+  final String icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        AppIcon(icon, size: 22, color: AppColors.teal),
+        const SizedBox(width: 8),
+        Expanded(child: Text(label, style: AppText.small)),
+      ],
     );
   }
 }

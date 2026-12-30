@@ -1,8 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/app_state.dart';
-import '../../data/models.dart';
-import '../../navigation.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/app_button.dart';
@@ -20,23 +17,13 @@ class DeleteAccountScreen extends StatefulWidget {
 }
 
 class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
+  static const String? _error = null;
   final _password = TextEditingController();
-  bool _isSubmitted = false;
 
   @override
   void dispose() {
     _password.dispose();
     super.dispose();
-  }
-
-  Future<void> _submit() async {
-    setState(() => _isSubmitted = true);
-    if (_password.text.isEmpty) return;
-
-    final isConfirmed = await showAppSheet<bool>(context, const _DeleteConfirmSheet());
-    if (isConfirmed != true || !mounted) return;
-    AppStateScope.read(context).logOut();
-    openPageFromHome(context, const AccountDeletedScreen());
   }
 
   @override
@@ -67,18 +54,18 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
           controller: _password,
           isPassword: true,
           textInputAction: TextInputAction.done,
-          onChanged: (_) => setState(() => _isSubmitted = false),
-          error: _isSubmitted && _password.text.isEmpty ? 'Enter your password first' : null,
+          onChanged: (_) {},
+          error: _error,
         ),
         const SizedBox(height: 24),
-        AppButton(label: 'Delete my account', style: AppButtonStyle.danger, onPressed: _submit),
+        AppButton(label: 'Delete my account', style: AppButtonStyle.danger, onPressed: () {}),
         const SizedBox(height: 10),
         AppButton(
           label: 'Keep my account',
           style: AppButtonStyle.outline,
           height: 52,
           fontSize: 17,
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () {},
         ),
       ],
     );
@@ -106,8 +93,8 @@ class _LossRow extends StatelessWidget {
   }
 }
 
-class _DeleteConfirmSheet extends StatelessWidget {
-  const _DeleteConfirmSheet();
+class DeleteConfirmSheet extends StatelessWidget {
+  const DeleteConfirmSheet({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -121,14 +108,14 @@ class _DeleteConfirmSheet extends StatelessWidget {
           style: AppText.body,
         ),
         const SizedBox(height: 22),
-        AppButton(label: 'Keep my account', onPressed: () => Navigator.of(context).pop(false)),
+        AppButton(label: 'Keep my account', onPressed: () {}),
         const SizedBox(height: 10),
         AppButton(
           label: 'Yes, delete it',
           style: AppButtonStyle.dangerOutline,
           height: 52,
           fontSize: 17,
-          onPressed: () => Navigator.of(context).pop(true),
+          onPressed: () {},
         ),
       ],
     );
@@ -146,7 +133,7 @@ class AccountDeletedScreen extends StatelessWidget {
       title: 'Your account is deleted',
       message: 'Thanks for playing. You can still solve puzzles as a guest.',
       buttonLabel: 'Go to Play',
-      onPressed: () => goToTab(context, AppTab.play),
+      onPressed: () {},
     );
   }
 }

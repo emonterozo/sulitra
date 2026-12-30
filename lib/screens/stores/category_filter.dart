@@ -1,14 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/models.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 
 class CategoryFilter extends StatelessWidget {
-  const CategoryFilter({super.key, required this.selected, required this.onSelected});
+  const CategoryFilter({
+    super.key,
+    required this.labels,
+    required this.selected,
+    required this.onSelected,
+  });
 
-  final StoreCategory? selected;
-  final ValueChanged<StoreCategory?> onSelected;
+  final List<String> labels;
+  final int selected;
+  final ValueChanged<int> onSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -18,11 +23,11 @@ class CategoryFilter extends StatelessWidget {
       child: Row(
         spacing: 8,
         children: [
-          for (final category in [null, ...StoreCategory.values])
+          for (final (index, label) in labels.indexed)
             _CategoryChip(
-              label: category?.label ?? 'All',
-              isSelected: category == selected,
-              onTap: () => onSelected(category),
+              label: label,
+              isSelected: index == selected,
+              onTap: () => onSelected(index),
             ),
         ],
       ),

@@ -11,6 +11,8 @@ Future<T?> showAppSheet<T>(BuildContext context, Widget child) {
   );
 }
 
+void closeSheet(BuildContext context) => Navigator.of(context).maybePop();
+
 class AppSheet extends StatelessWidget {
   const AppSheet({
     super.key,

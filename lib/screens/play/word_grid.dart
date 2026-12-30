@@ -4,19 +4,32 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_colors.dart';
 import '../../widgets/letter_tile.dart';
-import 'puzzle_game.dart';
+
+enum CellStatus { empty, hidden, hinted, found }
+
+typedef CellStatusOf = CellStatus Function(int row, int column);
+typedef CellLetterOf = String Function(int row, int column);
 
 class WordGrid extends StatelessWidget {
-  const WordGrid({super.key, required this.game});
+  const WordGrid({
+    super.key,
+    required this.rows,
+    required this.columns,
+    required this.statusOf,
+    required this.letterOf,
+  });
 
   static const maxSize = 284.0;
   static const _gap = 6.0;
   static const _largestTile = 52.0;
 
-  final PuzzleGame game;
+  final int rows;
+  final int columns;
+  final CellStatusOf statusOf;
+  final CellLetterOf letterOf;
 
   double get _tileSize {
-    final count = max(game.puzzle.rows, game.puzzle.columns);
+    final count = max(rows, columns);
     final fitted = (maxSize - _gap * (count - 1)) / count;
     return min(_largestTile, fitted.floorToDouble());
   }
@@ -29,16 +42,16 @@ class WordGrid extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: _gap,
       children: [
-        for (var row = 0; row < game.puzzle.rows; row++)
+        for (var row = 0; row < rows; row++)
           Row(
             mainAxisSize: MainAxisSize.min,
             spacing: _gap,
             children: [
-              for (var column = 0; column < game.puzzle.columns; column++)
+              for (var column = 0; column < columns; column++)
                 _GridTile(
                   size: tileSize,
-                  status: game.statusOf((row: row, column: column)),
-                  letter: game.letterAt((row: row, column: column)),
+                  status: statusOf(row, column),
+                  letter: letterOf(row, column),
                 ),
             ],
           ),

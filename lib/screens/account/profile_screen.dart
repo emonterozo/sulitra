@@ -1,25 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/app_state.dart';
-import '../../navigation.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
-import '../../validators.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_icon.dart';
 import '../../widgets/app_link.dart';
 import '../../widgets/app_page.dart';
-import '../../widgets/app_sheet.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/menu_card.dart';
 import '../../widgets/tag.dart';
 import '../../widgets/user_avatar.dart';
-import 'avatar_sheet.dart';
-import 'code_screen.dart';
-import 'delete_account_screen.dart';
-import 'email_screen.dart';
-import 'mobile_number_screen.dart';
-import 'new_password_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -29,81 +19,44 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  late final _name = TextEditingController(text: AppStateScope.read(context).name);
-  bool _isSubmitted = false;
+  static const String _name = 'Maria Santos';
+  static const String _email = 'maria@email.example';
+  static const String? _nameError = null;
+  static const String _mobile = '0900 000 0000';
+  static const String _avatar = 'assets/avatars/pandesal.svg';
+  final _nameField = TextEditingController(text: _name);
 
   @override
   void dispose() {
-    _name.dispose();
+    _nameField.dispose();
     super.dispose();
-  }
-
-  void _save() {
-    setState(() => _isSubmitted = true);
-    final name = _name.text.trim();
-    if (name.isEmpty) return;
-    AppStateScope.read(context).updateName(name);
-    Navigator.of(context).pop();
-  }
-
-  Future<void> _changePassword(String email) async {
-    await openPage<void>(
-      context,
-      CodeScreen(
-        title: 'Check your email',
-        message: TextSpan(
-          text: 'To change your password, enter the 6-digit code we sent to ',
-          children: [
-            TextSpan(
-              text: email,
-              style: const TextStyle(fontWeight: FontWeight.w800),
-            ),
-          ],
-        ),
-        buttonLabel: 'Continue',
-        onVerified: (context) =>
-            replacePage(context, const NewPasswordScreen(purpose: NewPasswordPurpose.change)),
-      ),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final state = AppStateScope.of(context);
-
     return AppPage(
       title: 'Profile',
       titleGap: 16,
       children: [
         const SizedBox(height: 14),
-        Center(child: _AvatarButton(onTap: () => showAppSheet<void>(context, const AvatarSheet()))),
+        Center(
+          child: _AvatarButton(name: _name, asset: _avatar, onTap: () {}),
+        ),
         const SizedBox(height: 12),
         AppTextField(
           label: 'Name',
-          controller: _name,
+          controller: _nameField,
           autofillHints: const [AutofillHints.name],
           textInputAction: TextInputAction.done,
-          onChanged: (_) => setState(() => _isSubmitted = false),
-          error: _isSubmitted && _name.text.trim().isEmpty ? 'Enter your name' : null,
+          onChanged: (_) {},
+          error: _nameError,
         ),
         const SizedBox(height: 12),
-        _LockedField(
-          label: 'Email',
-          value: state.email,
-          onChange: () =>
-              openPage<void>(context, const EmailScreen(purpose: EmailPurpose.changeEmail)),
-        ),
-        if (state.isNumberVerified) ...[
-          const SizedBox(height: 12),
-          _LockedField(
-            label: 'Mobile number',
-            value: formatMobile(state.mobile),
-            isVerified: true,
-            onChange: () => openPage<void>(context, const MobileNumberScreen()),
-          ),
-        ],
+        _LockedField(label: 'Email', value: _email, onChange: () {}),
+        const SizedBox(height: 12),
+        _LockedField(label: 'Mobile number', value: _mobile, isVerified: true, onChange: () {}),
         const SizedBox(height: 18),
-        AppButton(label: 'Save changes', onPressed: _save),
+        AppButton(label: 'Save changes', onPressed: () {}),
         const SizedBox(height: 14),
         DividedColumn(
           children: [
@@ -112,7 +65,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               label: 'Change password',
               padding: 0,
               height: 51,
-              onTap: () => _changePassword(state.email),
+              onTap: () {},
             ),
             MenuTile(
               icon: 'delete',
@@ -122,7 +75,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               color: AppColors.danger,
               iconColor: AppColors.danger,
               showArrow: false,
-              onTap: () => openPage<void>(context, const DeleteAccountScreen()),
+              onTap: () {},
             ),
           ],
         ),
@@ -132,8 +85,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 }
 
 class _AvatarButton extends StatelessWidget {
-  const _AvatarButton({required this.onTap});
+  const _AvatarButton({required this.name, required this.asset, required this.onTap});
 
+  final String name;
+  final String? asset;
   final VoidCallback onTap;
 
   @override
@@ -150,7 +105,11 @@ class _AvatarButton extends StatelessWidget {
           height: 92,
           child: Stack(
             children: [
-              const Positioned(left: 6, top: 0, child: UserAvatar(size: 88)),
+              Positioned(
+                left: 6,
+                top: 0,
+                child: UserAvatar(name: name, asset: asset, size: 88),
+              ),
               Positioned(
                 right: 0,
                 bottom: 0,

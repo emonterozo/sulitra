@@ -1,24 +1,26 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../data/app_state.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
+import 'format_number.dart';
 
 class PointsPill extends StatelessWidget {
   const PointsPill({
     super.key,
+    required this.points,
     this.background = AppColors.white,
     this.foreground = AppColors.deepTeal,
     this.showUnit = false,
   });
 
+  final int points;
   final Color background;
   final Color foreground;
   final bool showUnit;
 
   @override
   Widget build(BuildContext context) {
-    final points = AppStateScope.of(context).points;
+    final label = formatNumber(points);
 
     return Semantics(
       label: '$points points',
@@ -33,7 +35,7 @@ class PointsPill extends StatelessWidget {
             const PointsCoin(),
             const SizedBox(width: 8),
             Text(
-              showUnit ? '$points points' : '$points',
+              showUnit ? '$label points' : label,
               style: AppText.bodyBold.copyWith(color: foreground),
             ),
           ],

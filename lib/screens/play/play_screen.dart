@@ -1,39 +1,42 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/app_state.dart';
-import '../../data/models.dart';
-import '../../data/sample_data.dart';
-import '../../navigation.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/app_art.dart';
 import '../../widgets/app_link.dart';
 import '../../widgets/curved_tab_bar.dart';
-import '../../widgets/empty_rewards_card.dart';
-import '../../widgets/points_header.dart';
+import '../../widgets/points_pill.dart';
+import '../../widgets/sign_up_button.dart';
 import '../../widgets/store_tile.dart';
 import '../../widgets/streak_tracker.dart';
-import '../account/sign_up_screen.dart';
-import '../stores/store_details_screen.dart';
 import 'daily_puzzle_card.dart';
 import 'level_card.dart';
-import 'puzzle_screen.dart';
 
 class PlayScreen extends StatelessWidget {
   const PlayScreen({super.key});
 
-  static String _pointsMessage(int levelsLeft) {
-    return levelsLeft == 0
+  static const bool _isGuest = true;
+  static const int _level = 1;
+  static const int _wordCount = 3;
+  static const int _streakDays = 0;
+  static const int _streakTilesDone = 0;
+  static const int _points = 50;
+  static const int _levelPoints = 10;
+  static const int _levelsWithPointsLeft = 5;
+  static const bool _isDailyPuzzleDone = false;
+
+  static const _levelsWithPoints = 5;
+
+  String get _pointsMessage {
+    return _levelsWithPointsLeft == 0
         ? 'All points earned! Keep playing for fun.'
-        : '$levelsLeft of ${SampleData.levelsWithPoints} levels '
+        : '$_levelsWithPointsLeft of $_levelsWithPoints levels '
               'with points left today';
   }
 
   @override
   Widget build(BuildContext context) {
-    final state = AppStateScope.of(context);
-
-    return ColoredBox(
+    return Material(
       color: AppColors.warmCream,
       child: SafeArea(
         bottom: false,
@@ -42,32 +45,26 @@ class PlayScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const _PlayHeader(),
+              _PlayHeader(isGuest: _isGuest, points: _points, onSignUp: () {}),
               const SizedBox(height: 16),
               LevelCard(
-                level: state.level,
-                wordCount: state.puzzle.words.length,
-                points: state.pointsForNextLevel,
-                message: state.isLoggedIn ? _pointsMessage(state.levelsLeftWithPoints) : null,
-                onPlay: () => openPage(context, const PuzzleScreen()),
+                level: _level,
+                wordCount: _wordCount,
+                points: _isGuest ? 0 : _levelPoints,
+                message: _isGuest ? null : _pointsMessage,
+                onPlay: () {},
+                onSignUp: () {},
               ),
               const SizedBox(height: 12),
-              DailyPuzzleCard(
-                isDone: state.isDailyPuzzleDone,
-                isGuest: !state.isLoggedIn,
-                onTap: () => openPage<void>(
-                  context,
-                  state.isLoggedIn ? const PuzzleScreen(isDaily: true) : const SignUpScreen(),
-                ),
-              ),
+              DailyPuzzleCard(isDone: _isDailyPuzzleDone, isGuest: _isGuest, onTap: () {}),
               const SizedBox(height: 16),
-              StreakTracker(streakDays: state.streakDays, tilesDone: state.streakTilesDone),
+              StreakTracker(streakDays: _streakDays, tilesDone: _streakTilesDone),
               const SizedBox(height: 12),
               Row(
                 children: [
                   Expanded(
                     child: Text(
-                      state.isLoggedIn ? 'Ready to redeem' : 'Rewards you can get',
+                      _isGuest ? 'Rewards you can get' : 'Ready to redeem',
                       style: AppText.section,
                     ),
                   ),
@@ -76,11 +73,30 @@ class PlayScreen extends StatelessWidget {
                     fontSize: 16,
                     height: 32,
                     isUnderlined: false,
-                    onTap: () => state.selectTab(AppTab.stores),
+                    onTap: () {},
                   ),
                 ],
               ),
-              _ReadyToRedeem(state: state),
+              StoreTile(
+                name: 'Kanto Bakery',
+                reward: 'Three free pandesal',
+                points: 200,
+                category: 'Food',
+                distance: '350 m',
+                canAfford: !_isGuest,
+                isCompact: true,
+                onTap: () {},
+              ),
+              StoreTile(
+                name: 'Milky Tea House',
+                reward: 'Free pearl add-on',
+                points: 150,
+                category: 'Drinks',
+                distance: '400 m',
+                canAfford: !_isGuest,
+                isCompact: true,
+                onTap: () {},
+              ),
             ],
           ),
         ),
@@ -90,7 +106,11 @@ class PlayScreen extends StatelessWidget {
 }
 
 class _PlayHeader extends StatelessWidget {
-  const _PlayHeader();
+  const _PlayHeader({required this.isGuest, required this.points, required this.onSignUp});
+
+  final bool isGuest;
+  final int points;
+  final VoidCallback onSignUp;
 
   @override
   Widget build(BuildContext context) {
@@ -104,38 +124,7 @@ class _PlayHeader extends StatelessWidget {
             style: AppText.section.copyWith(fontSize: 25, height: 1, letterSpacing: -1),
           ),
         ),
-        const PointsHeader(),
-      ],
-    );
-  }
-}
-
-class _ReadyToRedeem extends StatelessWidget {
-  const _ReadyToRedeem({required this.state});
-
-  static const _maxStores = 2;
-
-  final AppState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final stores = state.isLoggedIn ? state.storesReadyToRedeem : SampleData.stores;
-
-    if (stores.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.only(top: 8),
-        child: EmptyRewardsCard.notEnoughPoints(state.pointsToFirstReward),
-      );
-    }
-
-    return Column(
-      children: [
-        for (final store in stores.take(_maxStores))
-          StoreTile(
-            store: store,
-            isCompact: true,
-            onTap: () => openPage(context, StoreDetailsScreen(store: store)),
-          ),
+        if (isGuest) SignUpButton(onPressed: onSignUp) else PointsPill(points: points),
       ],
     );
   }

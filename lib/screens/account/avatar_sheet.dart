@@ -1,9 +1,6 @@
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/app_state.dart';
-import '../../data/models.dart';
-import '../../data/sample_data.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_sheet.dart';
@@ -16,12 +13,18 @@ class AvatarSheet extends StatefulWidget {
 }
 
 class _AvatarSheetState extends State<AvatarSheet> {
-  late String _selected = AppStateScope.read(context).avatar ?? SampleData.avatars.first.asset;
-
-  void _save() {
-    AppStateScope.read(context).updateAvatar(_selected);
-    Navigator.of(context).pop();
-  }
+  static const List<String> _avatars = [
+    'assets/avatars/pandesal.svg',
+    'assets/avatars/kalamansi.svg',
+    'assets/avatars/mango.svg',
+    'assets/avatars/milk_tea.svg',
+    'assets/avatars/sorbetes.svg',
+    'assets/avatars/tarsier.svg',
+    'assets/avatars/carabao.svg',
+    'assets/avatars/araw.svg',
+    'assets/avatars/letter_tile.svg',
+  ];
+  String _selected = _avatars.first;
 
   @override
   Widget build(BuildContext context) {
@@ -38,23 +41,23 @@ class _AvatarSheetState extends State<AvatarSheet> {
           padding: EdgeInsets.zero,
           physics: const NeverScrollableScrollPhysics(),
           children: [
-            for (final avatar in SampleData.avatars)
+            for (final avatar in _avatars)
               _AvatarOption(
                 avatar: avatar,
-                isSelected: avatar.asset == _selected,
-                onTap: () => setState(() => _selected = avatar.asset),
+                isSelected: avatar == _selected,
+                onTap: () => setState(() => _selected = avatar),
               ),
           ],
         ),
         const SizedBox(height: 20),
-        AppButton(label: 'Use this avatar', onPressed: _save),
+        AppButton(label: 'Use this avatar', onPressed: () {}),
         const SizedBox(height: 4),
         AppButton(
           label: 'Cancel',
           style: AppButtonStyle.text,
           height: 46,
           fontSize: 17,
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () => closeSheet(context),
         ),
       ],
     );
@@ -64,7 +67,7 @@ class _AvatarSheetState extends State<AvatarSheet> {
 class _AvatarOption extends StatelessWidget {
   const _AvatarOption({required this.avatar, required this.isSelected, required this.onTap});
 
-  final Avatar avatar;
+  final String avatar;
   final bool isSelected;
   final VoidCallback onTap;
 
@@ -73,7 +76,7 @@ class _AvatarOption extends StatelessWidget {
     return Semantics(
       button: true,
       selected: isSelected,
-      label: avatar.name,
+      label: 'Avatar',
       excludeSemantics: true,
       onTap: onTap,
       child: GestureDetector(
@@ -88,7 +91,7 @@ class _AvatarOption extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: isSelected ? AppColors.teal : AppColors.white, width: 4),
               ),
-              child: SvgPicture.asset(avatar.asset),
+              child: SvgPicture.asset(avatar),
             ),
           ),
         ),

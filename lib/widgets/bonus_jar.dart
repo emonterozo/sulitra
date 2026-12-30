@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../data/sample_data.dart';
 import '../theme/app_colors.dart';
 import 'app_art.dart';
 
@@ -8,18 +7,20 @@ class BonusJar extends StatelessWidget {
   const BonusJar({
     super.key,
     required this.count,
+    this.capacity = 10,
     this.width = 28,
     this.color = AppColors.deepTeal,
   });
 
   final int count;
+  final int capacity;
   final double width;
   final Color color;
 
   @override
   Widget build(BuildContext context) {
     final scale = width / 28;
-    final fill = 15 * count / SampleData.bonusWordsPerHint;
+    final fill = 15 * count / capacity;
 
     return SizedBox(
       width: width,

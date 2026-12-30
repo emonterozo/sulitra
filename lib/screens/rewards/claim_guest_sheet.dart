@@ -1,18 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/models.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_sheet.dart';
 import '../../widgets/reward_summary_card.dart';
 
-enum GuestChoice { signUp, logIn }
-
 class ClaimGuestSheet extends StatelessWidget {
-  const ClaimGuestSheet({super.key, required this.store, required this.reward});
+  const ClaimGuestSheet({super.key});
 
-  final Store store;
-  final Reward reward;
+  static const String _rewardName = 'Free brewed coffee';
+  static const String _storeName = 'Kanto Bakery';
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +17,7 @@ class ClaimGuestSheet extends StatelessWidget {
       title: 'Sign up to claim this',
       children: [
         const SizedBox(height: 18),
-        RewardSummaryCard(rewardName: reward.name, detail: '${store.name}, free promo'),
+        RewardSummaryCard(rewardName: _rewardName, detail: '$_storeName, free promo'),
         const SizedBox(height: 16),
         const Text(
           'Create a free account to get this free item. '
@@ -28,20 +25,16 @@ class ClaimGuestSheet extends StatelessWidget {
           style: AppText.body,
         ),
         const SizedBox(height: 20),
-        AppButton(label: 'Sign up', onPressed: () => Navigator.of(context).pop(GuestChoice.signUp)),
+        AppButton(label: 'Sign up', onPressed: () {}),
         const SizedBox(height: 10),
-        AppButton(
-          label: 'Log in',
-          style: AppButtonStyle.outline,
-          onPressed: () => Navigator.of(context).pop(GuestChoice.logIn),
-        ),
+        AppButton(label: 'Log in', style: AppButtonStyle.outline, onPressed: () {}),
         const SizedBox(height: 4),
         AppButton(
           label: 'Not now',
           style: AppButtonStyle.text,
           height: 46,
           fontSize: 17,
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () => closeSheet(context),
         ),
       ],
     );

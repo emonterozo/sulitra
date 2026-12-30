@@ -1,23 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/sample_data.dart';
-import '../../navigation.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/app_art.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/menu_card.dart';
-import 'account_screen.dart';
-import 'login_screen.dart';
-import 'sign_up_screen.dart';
+import 'account_layout.dart';
 
-class GuestAccountView extends StatelessWidget {
-  const GuestAccountView({super.key});
+class GuestAccountScreen extends StatelessWidget {
+  const GuestAccountScreen({super.key});
+
+  static const String _appVersion = '1.0.0';
+  static const int _welcomePoints = 50;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return AccountLayout(
       children: [
         Container(
           padding: const EdgeInsets.fromLTRB(22, 26, 22, 22),
@@ -46,26 +44,23 @@ class GuestAccountView extends StatelessWidget {
                 style: AppText.body,
               ),
               const SizedBox(height: 20),
-              AppButton(
-                label: 'Sign up',
-                onPressed: () => openPage<void>(context, const SignUpScreen()),
-              ),
+              AppButton(label: 'Sign up', onPressed: () {}),
               const SizedBox(height: 10),
               AppButton(
                 label: 'Log in',
                 style: AppButtonStyle.outline,
                 height: 52,
                 fontSize: 17,
-                onPressed: () => openPage<void>(context, const LoginScreen()),
+                onPressed: () {},
               ),
               const SizedBox(height: 14),
-              const Text.rich(
+              Text.rich(
                 TextSpan(
                   text: 'New accounts get ',
                   children: [
                     TextSpan(
-                      text: '${SampleData.welcomePoints} free points',
-                      style: TextStyle(fontWeight: FontWeight.w800),
+                      text: '$_welcomePoints free points',
+                      style: const TextStyle(fontWeight: FontWeight.w800),
                     ),
                   ],
                 ),
@@ -76,7 +71,9 @@ class GuestAccountView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        MenuCard(children: aboutAppTiles(context)),
+        MenuCard(
+          children: aboutAppTiles(appVersion: _appVersion, onTerms: () {}, onPrivacy: () {}),
+        ),
       ],
     );
   }

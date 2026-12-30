@@ -1,19 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/models.dart';
-import '../../navigation.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/app_art.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_page.dart';
 import '../../widgets/letter_tile.dart';
-import 'my_rewards_screen.dart';
 
 class RewardUsedScreen extends StatelessWidget {
-  const RewardUsedScreen({super.key, required this.claimed});
+  const RewardUsedScreen({super.key});
 
-  final ClaimedReward claimed;
+  static const String _rewardName = 'Three free pandesal';
+  static const String _storeName = 'Kanto Bakery';
 
   @override
   Widget build(BuildContext context) {
@@ -23,11 +21,7 @@ class RewardUsedScreen extends StatelessWidget {
       bottomPadding: 16,
       bottom: Column(
         children: [
-          AppButton(
-            label: 'Play for more points',
-            style: AppButtonStyle.light,
-            onPressed: () => goToTab(context, AppTab.play),
-          ),
+          AppButton(label: 'Play for more points', style: AppButtonStyle.light, onPressed: () {}),
           const SizedBox(height: 6),
           AppButton(
             label: 'See my rewards',
@@ -35,7 +29,7 @@ class RewardUsedScreen extends StatelessWidget {
             foreground: AppColors.white,
             height: 46,
             fontSize: 17,
-            onPressed: () => openPageFromHome(context, const MyRewardsScreen()),
+            onPressed: () {},
           ),
         ],
       ),
@@ -57,13 +51,13 @@ class RewardUsedScreen extends StatelessWidget {
           child: Column(
             children: [
               Text(
-                claimed.reward.name,
+                _rewardName,
                 textAlign: TextAlign.center,
                 style: AppText.section.copyWith(color: AppColors.white),
               ),
               const SizedBox(height: 2),
               Text(
-                claimed.storeName,
+                _storeName,
                 textAlign: TextAlign.center,
                 style: AppText.body.copyWith(color: AppColors.white),
               ),

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:sulitra/app_state.dart';
 
-import '../data/app_state.dart';
 import '../widgets/curved_tab_bar.dart';
 import 'account/account_screen.dart';
 import 'play/play_screen.dart';

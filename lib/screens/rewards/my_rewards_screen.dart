@@ -1,15 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/app_state.dart';
-import '../../data/models.dart';
-import '../../navigation.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/app_art.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_page.dart';
 import '../../widgets/segmented_tabs.dart';
-import 'reward_qr_screen.dart';
 
 class MyRewardsScreen extends StatefulWidget {
   const MyRewardsScreen({super.key});
@@ -19,51 +15,71 @@ class MyRewardsScreen extends StatefulWidget {
 }
 
 class _MyRewardsScreenState extends State<MyRewardsScreen> {
-  RewardStatus _status = RewardStatus.ready;
+  static const bool _hasClaimed = true;
+  int _tab = 0;
+
+  late final List<List<ClaimedRewardCard>> _rewards = [
+    [
+      ClaimedRewardCard(
+        rewardName: 'Three free pandesal',
+        storeName: 'Kanto Bakery',
+        dateLabel: 'Use by January 5',
+        onShowQr: () {},
+      ),
+    ],
+    const [
+      ClaimedRewardCard(
+        rewardName: 'Free pearl add-on',
+        storeName: 'Milky Tea House',
+        dateLabel: 'Used on December 12',
+      ),
+    ],
+    const [
+      ClaimedRewardCard(
+        rewardName: '10% off any pot',
+        storeName: 'Luntian Plants',
+        dateLabel: 'Expired on December 1',
+      ),
+    ],
+  ];
+
+  static const _tabs = ['Ready', 'Used', 'Expired'];
 
   @override
   Widget build(BuildContext context) {
-    final state = AppStateScope.of(context);
-    final rewards = state.rewardsWith(_status);
-
     return AppPage(
       title: 'My rewards',
       titleGap: 18,
       background: AppColors.warmCream,
       children: [
-        if (state.claimedRewards.isEmpty) ...[
+        if (!_hasClaimed) ...[
           const SizedBox(height: 20),
-          const _NoRewardsCard(),
+          _NoRewardsCard(onPlay: () {}),
         ] else ...[
           const SizedBox(height: 16),
           SegmentedTabs(
-            labels: [for (final status in RewardStatus.values) status.label],
-            selected: _status.index,
-            onSelected: (index) {
-              setState(() => _status = RewardStatus.values[index]);
-            },
+            labels: _tabs,
+            selected: _tab,
+            onSelected: (index) => setState(() => _tab = index),
           ),
           const SizedBox(height: 16),
-          if (rewards.isEmpty)
+          if (_rewards[_tab].isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
               child: Text(
-                'No ${_status.label.toLowerCase()} rewards',
+                'No ${_tabs[_tab].toLowerCase()} rewards',
                 textAlign: TextAlign.center,
                 style: AppText.body,
               ),
             ),
-          Column(
-            spacing: 12,
-            children: [for (final reward in rewards) _ClaimedRewardCard(claimed: reward)],
-          ),
+          Column(spacing: 12, children: _rewards[_tab]),
           const SizedBox(height: 16),
           AppButton(
             label: 'Find more rewards',
             style: AppButtonStyle.outline,
             height: 52,
             fontSize: 17,
-            onPressed: () => goToTab(context, AppTab.stores),
+            onPressed: () {},
           ),
         ],
       ],
@@ -71,10 +87,19 @@ class _MyRewardsScreenState extends State<MyRewardsScreen> {
   }
 }
 
-class _ClaimedRewardCard extends StatelessWidget {
-  const _ClaimedRewardCard({required this.claimed});
+class ClaimedRewardCard extends StatelessWidget {
+  const ClaimedRewardCard({
+    super.key,
+    required this.rewardName,
+    required this.storeName,
+    required this.dateLabel,
+    this.onShowQr,
+  });
 
-  final ClaimedReward claimed;
+  final String rewardName;
+  final String storeName;
+  final String dateLabel;
+  final VoidCallback? onShowQr;
 
   @override
   Widget build(BuildContext context) {
@@ -87,13 +112,13 @@ class _ClaimedRewardCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(claimed.reward.name, style: AppText.cardTitle.copyWith(fontSize: 19)),
-                Text(claimed.storeName, style: AppText.body.copyWith(height: 1.4)),
-                Text(claimed.dateLabel, style: AppText.small.copyWith(color: AppColors.greyText)),
+                Text(rewardName, style: AppText.cardTitle.copyWith(fontSize: 19)),
+                Text(storeName, style: AppText.body.copyWith(height: 1.4)),
+                Text(dateLabel, style: AppText.small.copyWith(color: AppColors.greyText)),
               ],
             ),
           ),
-          if (claimed.status == RewardStatus.ready) ...[
+          if (onShowQr != null) ...[
             const SizedBox(width: 12),
             AppButton(
               label: 'Show QR',
@@ -101,7 +126,7 @@ class _ClaimedRewardCard extends StatelessWidget {
               fontSize: 17,
               radius: 14,
               isExpanded: false,
-              onPressed: () => openPage<void>(context, RewardQrScreen(claimed: claimed)),
+              onPressed: onShowQr!,
             ),
           ],
         ],
@@ -111,7 +136,9 @@ class _ClaimedRewardCard extends StatelessWidget {
 }
 
 class _NoRewardsCard extends StatelessWidget {
-  const _NoRewardsCard();
+  const _NoRewardsCard({required this.onPlay});
+
+  final VoidCallback onPlay;
 
   @override
   Widget build(BuildContext context) {
@@ -131,7 +158,7 @@ class _NoRewardsCard extends StatelessWidget {
             style: AppText.body,
           ),
           const SizedBox(height: 18),
-          AppButton(label: 'Play and earn points', onPressed: () => goToTab(context, AppTab.play)),
+          AppButton(label: 'Play and earn points', onPressed: onPlay),
         ],
       ),
     );

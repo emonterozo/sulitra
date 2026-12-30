@@ -4,9 +4,7 @@ import '../theme/app_colors.dart';
 import '../widgets/message_page.dart';
 
 class OfflineScreen extends StatelessWidget {
-  const OfflineScreen({super.key, required this.onRetry});
-
-  final VoidCallback onRetry;
+  const OfflineScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +16,7 @@ class OfflineScreen extends StatelessWidget {
           'Check your Wi-Fi or mobile data, then try again. '
           'Your points are safe.',
       buttonLabel: 'Try again',
-      onPressed: onRetry,
+      onPressed: () {},
       background: AppColors.white,
     );
   }

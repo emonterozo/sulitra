@@ -1,14 +1,13 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/models.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/store_logo.dart';
 
 class PhotoGallery extends StatefulWidget {
-  const PhotoGallery({super.key, required this.store});
+  const PhotoGallery({super.key, required this.storeName, required this.photos});
 
-  final Store store;
+  final String storeName;
+  final List<Widget> photos;
 
   @override
   State<PhotoGallery> createState() => _PhotoGalleryState();
@@ -18,7 +17,7 @@ class _PhotoGalleryState extends State<PhotoGallery> {
   final _controller = PageController();
   int _index = 0;
 
-  List<StorePhoto> get _photos => widget.store.photos;
+  List<Widget> get _photos => widget.photos;
 
   @override
   void dispose() {
@@ -37,12 +36,10 @@ class _PhotoGalleryState extends State<PhotoGallery> {
 
   @override
   Widget build(BuildContext context) {
-    final placeholder = _PhotoPlaceholder(widget.store.letter);
-
     return AspectRatio(
       aspectRatio: 16 / 9,
       child: _photos.isEmpty
-          ? placeholder
+          ? PhotoPlaceholder(widget.storeName)
           : Stack(
               fit: StackFit.expand,
               children: [
@@ -51,16 +48,7 @@ class _PhotoGalleryState extends State<PhotoGallery> {
                   child: PageView(
                     controller: _controller,
                     onPageChanged: (index) => setState(() => _index = index),
-                    children: [
-                      for (final photo in _photos)
-                        SvgPicture.asset(
-                          photo.asset,
-                          fit: BoxFit.cover,
-                          semanticsLabel: photo.name,
-                          placeholderBuilder: (_) => placeholder,
-                          errorBuilder: (_, _, _) => placeholder,
-                        ),
-                    ],
+                    children: _photos,
                   ),
                 ),
                 const Positioned(
@@ -87,16 +75,16 @@ class _PhotoGalleryState extends State<PhotoGallery> {
   }
 }
 
-class _PhotoPlaceholder extends StatelessWidget {
-  const _PhotoPlaceholder(this.letter);
+class PhotoPlaceholder extends StatelessWidget {
+  const PhotoPlaceholder(this.storeName, {super.key});
 
-  final String letter;
+  final String storeName;
 
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
       color: AppColors.softGreen,
-      child: Center(child: StoreLogo(letter, size: 96)),
+      child: Center(child: StoreLogo(storeName[0], size: 96)),
     );
   }
 }

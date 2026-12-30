@@ -1,37 +1,26 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../navigation.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
-import '../../validators.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_icon.dart';
 import '../../widgets/app_page.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/message_page.dart';
-import 'login_screen.dart';
-
-enum NewPasswordPurpose { reset, change }
 
 class NewPasswordScreen extends StatefulWidget {
-  const NewPasswordScreen({super.key, required this.purpose});
-
-  final NewPasswordPurpose purpose;
+  const NewPasswordScreen({super.key});
 
   @override
   State<NewPasswordScreen> createState() => _NewPasswordScreenState();
 }
 
 class _NewPasswordScreenState extends State<NewPasswordScreen> {
+  static const bool _isLongEnough = false;
+  static const bool _isMatching = false;
+  static const String? _error = null;
   final _password = TextEditingController();
   final _repeated = TextEditingController();
-  bool _isSubmitted = false;
-
-  bool get _isLongEnough => Validators.isPassword(_password.text);
-
-  bool get _isMatching {
-    return _password.text.isNotEmpty && _password.text == _repeated.text;
-  }
 
   @override
   void dispose() {
@@ -40,24 +29,8 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
     super.dispose();
   }
 
-  void _refresh(String _) => setState(() {});
-
-  void _submit() {
-    setState(() => _isSubmitted = true);
-    if (!_isLongEnough || !_isMatching) return;
-    replacePage(context, PasswordChangedScreen(purpose: widget.purpose));
-  }
-
   @override
   Widget build(BuildContext context) {
-    final error = !_isSubmitted
-        ? null
-        : !_isLongEnough
-        ? 'Use at least 8 characters'
-        : !_isMatching
-        ? 'The passwords do not match'
-        : null;
-
     return AppPage(
       title: 'Create a new password',
       message: const Text("Choose one you don't use anywhere else.", style: AppText.body),
@@ -69,7 +42,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
           controller: _password,
           isPassword: true,
           autofillHints: const [AutofillHints.newPassword],
-          onChanged: _refresh,
+          onChanged: (_) {},
         ),
         const SizedBox(height: 18),
         AppTextField(
@@ -79,15 +52,15 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
           isPassword: true,
           autofillHints: const [AutofillHints.newPassword],
           textInputAction: TextInputAction.done,
-          onChanged: _refresh,
+          onChanged: (_) {},
         ),
         const SizedBox(height: 18),
         _PasswordRule('At least 8 characters', isMet: _isLongEnough),
         const SizedBox(height: 10),
         _PasswordRule('Both passwords match', isMet: _isMatching),
-        if (error != null) FieldError(error),
+        if (_error != null) FieldError(_error!),
         const SizedBox(height: 24),
-        AppButton(label: 'Save new password', onPressed: _submit),
+        AppButton(label: 'Save new password', onPressed: () {}),
       ],
     );
   }
@@ -124,25 +97,22 @@ class _PasswordRule extends StatelessWidget {
 }
 
 class PasswordChangedScreen extends StatelessWidget {
-  const PasswordChangedScreen({super.key, required this.purpose});
+  const PasswordChangedScreen({super.key});
 
-  final NewPasswordPurpose purpose;
+  static const bool _isReset = true;
 
   @override
   Widget build(BuildContext context) {
-    final isReset = purpose == NewPasswordPurpose.reset;
-
     return MessagePage(
       art: 'art/ok_hand',
       artWidth: 130,
       topGap: 100,
       title: 'Password changed',
-      message: isReset
+      message: _isReset
           ? 'You can now log in with your new password.'
           : 'Use your new password next time you log in.',
-      buttonLabel: isReset ? 'Log in' : 'Back to Profile',
-      onPressed: () =>
-          isReset ? openPageFromHome(context, const LoginScreen()) : Navigator.of(context).pop(),
+      buttonLabel: _isReset ? 'Log in' : 'Back to Profile',
+      onPressed: () {},
     );
   }
 }

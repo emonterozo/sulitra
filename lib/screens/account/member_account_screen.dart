@@ -1,83 +1,88 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/app_state.dart';
-import '../../data/models.dart';
-import '../../navigation.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/app_icon.dart';
 import '../../widgets/app_link.dart';
+import '../../widgets/format_number.dart';
 import '../../widgets/menu_card.dart';
 import '../../widgets/user_avatar.dart';
-import '../rewards/my_rewards_screen.dart';
-import 'account_screen.dart';
-import 'help_screen.dart';
-import 'notifications_screen.dart';
-import 'points_screen.dart';
-import 'profile_screen.dart';
+import 'account_layout.dart';
 
-class MemberAccountView extends StatelessWidget {
-  const MemberAccountView({super.key, required this.state});
+class MemberAccountScreen extends StatelessWidget {
+  const MemberAccountScreen({super.key});
 
-  final AppState state;
+  static const String _name = 'Maria Santos';
+  static const int _level = 12;
+  static const int _points = 640;
+  static const String _appVersion = '1.0.0';
+  static const String _avatar = 'assets/avatars/pandesal.svg';
+  static const int _newNotifications = 2;
+  static const int _readyRewards = 1;
+  static const int _pointsToFirstReward = 0;
 
   @override
   Widget build(BuildContext context) {
-    final showsProgress = state.claimedRewards.isEmpty && state.pointsToFirstReward > 0;
+    final showsProgress = _pointsToFirstReward > 0;
     final tileHeight = showsProgress ? 50.0 : 57.0;
-    final newCount = state.newNotificationCount;
-    final readyCount = state.readyRewardCount;
 
-    return Column(
+    return AccountLayout(
       children: [
-        _MemberCard(state: state),
+        _MemberCard(name: _name, avatar: _avatar, level: _level, points: _points, onPoints: () {}),
         if (showsProgress) ...[
           const SizedBox(height: 12),
-          _FirstRewardBanner(pointsNeeded: state.pointsToFirstReward),
+          _FirstRewardBanner(pointsNeeded: _pointsToFirstReward, onTap: () {}),
         ],
         SizedBox(height: showsProgress ? 12 : 16),
         MenuCard(
           children: [
-            MenuTile(
-              icon: 'tab_account',
-              label: 'Profile',
-              height: tileHeight,
-              onTap: () => openPage<void>(context, const ProfileScreen()),
-            ),
+            MenuTile(icon: 'tab_account', label: 'Profile', height: tileHeight, onTap: () {}),
             MenuTile(
               icon: 'notifications',
               label: 'Notifications',
-              badge: newCount == 0 ? null : '$newCount new',
+              badge: _newNotifications == 0 ? null : '$_newNotifications new',
               height: tileHeight,
-              onTap: () => openPage<void>(context, const NotificationsScreen()),
+              onTap: () {},
             ),
             MenuTile(
               icon: 'rewards',
               label: 'Rewards',
-              badge: readyCount == 0 ? null : '$readyCount ready',
+              badge: _readyRewards == 0 ? null : '$_readyRewards ready',
               height: tileHeight,
-              onTap: () => openPage<void>(context, const MyRewardsScreen()),
+              onTap: () {},
             ),
-            MenuTile(
-              icon: 'help',
-              label: 'Help',
+            MenuTile(icon: 'help', label: 'Help', height: tileHeight, onTap: () {}),
+            ...aboutAppTiles(
+              appVersion: _appVersion,
+              onTerms: () {},
+              onPrivacy: () {},
               height: tileHeight,
-              onTap: () => openPage<void>(context, const HelpScreen()),
             ),
-            ...aboutAppTiles(context, height: tileHeight),
           ],
         ),
         const SizedBox(height: 10),
-        AppLink(label: 'Log out', isUnderlined: false, onTap: state.logOut),
+        Center(
+          child: AppLink(label: 'Log out', isUnderlined: false, onTap: () {}),
+        ),
       ],
     );
   }
 }
 
 class _MemberCard extends StatelessWidget {
-  const _MemberCard({required this.state});
+  const _MemberCard({
+    required this.name,
+    required this.avatar,
+    required this.level,
+    required this.points,
+    required this.onPoints,
+  });
 
-  final AppState state;
+  final String name;
+  final String? avatar;
+  final int level;
+  final int points;
+  final VoidCallback onPoints;
 
   @override
   Widget build(BuildContext context) {
@@ -86,17 +91,14 @@ class _MemberCard extends StatelessWidget {
       decoration: BoxDecoration(color: AppColors.deepTeal, borderRadius: BorderRadius.circular(24)),
       child: Row(
         children: [
-          const UserAvatar(),
+          UserAvatar(name: name, asset: avatar),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(state.name, style: AppText.section.copyWith(color: AppColors.white)),
-                Text(
-                  'Level ${state.level}',
-                  style: AppText.small.copyWith(color: AppColors.softGreen),
-                ),
+                Text(name, style: AppText.section.copyWith(color: AppColors.white)),
+                Text('Level $level', style: AppText.small.copyWith(color: AppColors.softGreen)),
               ],
             ),
           ),
@@ -105,12 +107,12 @@ class _MemberCard extends StatelessWidget {
             button: true,
             label: 'See points history',
             child: InkWell(
-              onTap: () => openPage<void>(context, const PointsScreen()),
+              onTap: onPoints,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    '${state.points}',
+                    formatNumber(points),
                     style: AppText.sheetTitle.copyWith(fontSize: 24, color: AppColors.gold),
                   ),
                   Text(
@@ -132,9 +134,10 @@ class _MemberCard extends StatelessWidget {
 }
 
 class _FirstRewardBanner extends StatelessWidget {
-  const _FirstRewardBanner({required this.pointsNeeded});
+  const _FirstRewardBanner({required this.pointsNeeded, required this.onTap});
 
   final int pointsNeeded;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -142,7 +145,7 @@ class _FirstRewardBanner extends StatelessWidget {
       color: AppColors.gold,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
-        onTap: () => AppStateScope.read(context).selectTab(AppTab.play),
+        onTap: onTap,
         borderRadius: BorderRadius.circular(18),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(18, 10, 14, 10),

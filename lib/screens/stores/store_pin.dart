@@ -1,12 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/models.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/app_art.dart';
 
 class StorePin extends StatelessWidget {
-  const StorePin({super.key, required this.store, required this.onTap});
+  const StorePin({super.key, required this.name, required this.position, required this.onTap});
 
   static const width = 112.0;
   static const height = 64.0;
@@ -20,14 +19,15 @@ class StorePin extends StatelessWidget {
     Shadow(color: AppColors.white, blurRadius: 3),
   ];
 
-  final Store store;
+  final String name;
+  final Offset position;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'See ${store.name}',
+      label: 'See $name',
       excludeSemantics: true,
       onTap: onTap,
       child: GestureDetector(
@@ -49,7 +49,7 @@ class StorePin extends StatelessWidget {
                       right: 0,
                       top: 7,
                       child: Text(
-                        store.letter,
+                        name[0],
                         textAlign: TextAlign.center,
                         textScaler: TextScaler.noScaling,
                         style: AppText.cardTitle.copyWith(color: AppColors.white),
@@ -59,7 +59,7 @@ class StorePin extends StatelessWidget {
                 ),
               ),
               Text(
-                store.name,
+                name,
                 maxLines: 1,
                 softWrap: false,
                 overflow: TextOverflow.visible,

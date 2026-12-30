@@ -1,6 +1,9 @@
+import 'package:drift/drift.dart' hide Column;
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:sulitra/core/database/app_database.dart';
+import 'package:sulitra/navigation.dart';
 
-import '../../navigation.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/app_art.dart';
@@ -50,11 +53,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
-  void _finish() => replacePage(context, const HomeShell());
+  Future<void> _finish() async {
+    final database = context.read<AppDatabase>();
+    await database.appSettingsDao.saveSettings(
+      AppSettingsCompanion(onboardingCompleted: Value(true)),
+    );
+    if (!mounted) return;
+    replacePage(context, HomeShell());
+  }
 
-  void _next() {
+  Future<void> _next() async {
     if (_isLast) {
-      _finish();
+      await _finish();
       return;
     }
     _controller.nextPage(duration: const Duration(milliseconds: 280), curve: Curves.easeOut);

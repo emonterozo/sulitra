@@ -1,8 +1,11 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:sulitra/core/database/app_database.dart';
+import 'package:sulitra/navigation.dart';
+import 'package:sulitra/screens/home_shell.dart';
 
-import '../../navigation.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/app_art.dart';
@@ -21,8 +24,16 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
+    // ignore: discarded_futures
+    checkOnboarding();
+  }
+
+  Future<void> checkOnboarding() async {
+    final database = context.read<AppDatabase>();
+    final appSettings = await database.appSettingsDao.getSettings();
+    final onboardingCompleted = appSettings?.onboardingCompleted ?? false;
     _timer = Timer(const Duration(milliseconds: 1400), () {
-      replacePage(context, const OnboardingScreen());
+      replacePage(context, onboardingCompleted ? const HomeShell() : OnboardingScreen());
     });
   }
 

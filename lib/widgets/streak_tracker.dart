@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../data/sample_data.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
 import 'app_art.dart';
@@ -9,6 +8,8 @@ import 'letter_tile.dart';
 
 class StreakTracker extends StatelessWidget {
   const StreakTracker({super.key, required this.streakDays, required this.tilesDone});
+
+  static const length = 7;
 
   final int streakDays;
   final int tilesDone;
@@ -28,18 +29,18 @@ class StreakTracker extends StatelessWidget {
                 style: AppText.section,
               ),
             ),
-            const Text('Gift on day ${SampleData.streakLength}', style: AppText.smallBold),
+            const Text('Gift on day ${StreakTracker.length}', style: AppText.smallBold),
           ],
         ),
         const SizedBox(height: 10),
         Semantics(
-          label: '$tilesDone of ${SampleData.streakLength} days done',
+          label: '$tilesDone of ${StreakTracker.length} days done',
           excludeSemantics: true,
           child: FittedBox(
             child: Row(
               spacing: 7,
               children: [
-                for (var day = 1; day <= SampleData.streakLength; day++)
+                for (var day = 1; day <= StreakTracker.length; day++)
                   _StreakDay(day: day, isDone: day <= tilesDone, isNext: day == tilesDone + 1),
               ],
             ),
@@ -59,7 +60,7 @@ class _StreakDay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (isDone || day == SampleData.streakLength) {
+    if (isDone || day == StreakTracker.length) {
       return Container(
         width: 44,
         height: 44,

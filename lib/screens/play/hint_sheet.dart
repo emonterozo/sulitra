@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/app_state.dart';
-import '../../data/sample_data.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/app_button.dart';
@@ -9,16 +7,17 @@ import '../../widgets/app_icon.dart';
 import '../../widgets/app_sheet.dart';
 import '../../widgets/points_pill.dart';
 
-enum HintChoice { watchAd, usePoints, signUp }
-
 class HintSheet extends StatelessWidget {
   const HintSheet({super.key});
 
+  static const bool _isGuest = true;
+  static const int _points = 640;
+  static const int _price = 5;
+  static const int _welcomePoints = 50;
+
   @override
   Widget build(BuildContext context) {
-    final state = AppStateScope.of(context);
-    final points = state.points;
-    final canPay = points >= SampleData.hintCost;
+    final canPay = _points >= _price;
 
     return AppSheet(
       title: 'Get a hint',
@@ -35,27 +34,27 @@ class HintSheet extends StatelessWidget {
           price: 'Free',
           background: AppColors.teal,
           foreground: AppColors.white,
-          onTap: () => Navigator.of(context).pop(HintChoice.watchAd),
+          onTap: () {},
         ),
         const SizedBox(height: 12),
-        if (!state.isLoggedIn)
+        if (_isGuest)
           _HintOption(
             leading: const PointsCoin(size: 26),
             title: 'Sign up to use points',
-            detail: 'You get ${SampleData.welcomePoints} free points',
+            detail: 'You get $_welcomePoints free points',
             background: AppColors.warmCream,
             foreground: AppColors.deepTeal,
-            onTap: () => Navigator.of(context).pop(HintChoice.signUp),
+            onTap: () {},
           )
         else
           _HintOption(
             leading: const PointsCoin(size: 26),
             title: 'Use points',
-            detail: canPay ? 'You have $points' : 'Not enough points yet',
-            price: '${SampleData.hintCost} points',
+            detail: canPay ? 'You have $_points' : 'Not enough points yet',
+            price: '$_price points',
             background: AppColors.warmCream,
             foreground: AppColors.deepTeal,
-            onTap: canPay ? () => Navigator.of(context).pop(HintChoice.usePoints) : null,
+            onTap: canPay ? () {} : null,
           ),
         const SizedBox(height: 8),
         AppButton(
@@ -63,7 +62,7 @@ class HintSheet extends StatelessWidget {
           style: AppButtonStyle.text,
           height: 48,
           fontSize: 17,
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () => closeSheet(context),
         ),
       ],
     );

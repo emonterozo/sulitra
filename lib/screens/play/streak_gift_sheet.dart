@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/sample_data.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/app_art.dart';
@@ -11,6 +10,9 @@ import '../../widgets/app_sheet.dart';
 class StreakGiftSheet extends StatelessWidget {
   const StreakGiftSheet({super.key});
 
+  static const int _hints = 2;
+  static const int _days = 7;
+
   @override
   Widget build(BuildContext context) {
     return AppSheet(
@@ -18,14 +20,10 @@ class StreakGiftSheet extends StatelessWidget {
       children: [
         const AppArt('art/streak_gift', width: 302, height: 224),
         const SizedBox(height: 16),
-        const Text(
-          'You got ${SampleData.streakGiftHints} free hints!',
-          textAlign: TextAlign.center,
-          style: AppText.pageTitle,
-        ),
+        Text('You got $_hints free hints!', textAlign: TextAlign.center, style: AppText.pageTitle),
         const SizedBox(height: 6),
-        const Text(
-          'You played ${SampleData.streakLength} days in a row. '
+        Text(
+          'You played $_days days in a row. '
           'Use them on any puzzle.',
           textAlign: TextAlign.center,
           style: AppText.body,
@@ -34,17 +32,17 @@ class StreakGiftSheet extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           spacing: 10,
-          children: [for (var i = 0; i < SampleData.streakGiftHints; i++) const _HintToken()],
+          children: [for (var i = 0; i < _hints; i++) const _HintToken()],
         ),
         const SizedBox(height: 22),
-        AppButton(label: 'Keep playing', onPressed: () => Navigator.of(context).pop(true)),
+        AppButton(label: 'Keep playing', onPressed: () {}),
         const SizedBox(height: 4),
         AppButton(
           label: 'Close',
           style: AppButtonStyle.text,
           height: 46,
           fontSize: 17,
-          onPressed: () => Navigator.of(context).pop(false),
+          onPressed: () => closeSheet(context),
         ),
       ],
     );

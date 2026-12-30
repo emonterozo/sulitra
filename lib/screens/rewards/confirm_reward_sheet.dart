@@ -1,50 +1,49 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/app_state.dart';
-import '../../data/models.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_sheet.dart';
+import '../../widgets/format_number.dart';
 import '../../widgets/menu_card.dart';
 import '../../widgets/reward_summary_card.dart';
 
 class ConfirmRewardSheet extends StatelessWidget {
-  const ConfirmRewardSheet({super.key, required this.store, required this.reward});
+  const ConfirmRewardSheet({super.key});
 
-  final Store store;
-  final Reward reward;
+  static const String _rewardName = '10% off any pot';
+  static const String _storeName = 'Luntian Plants';
+  static const int _points = 400;
+  static const int _pointsLeft = 240;
+  static const String _useBefore = 'January 6';
+  static const int _maxSaving = 40;
+  static const int _minSpend = 200;
 
   @override
   Widget build(BuildContext context) {
-    final state = AppStateScope.of(context);
-    final pointsLeft = state.points - reward.points;
-
     return AppSheet(
-      title: 'Use ${formatNumber(reward.points)} points?',
+      title: 'Use ${formatNumber(_points)} points?',
       children: [
         const SizedBox(height: 18),
-        RewardSummaryCard(rewardName: reward.name, detail: store.name),
+        RewardSummaryCard(rewardName: _rewardName, detail: _storeName),
         const SizedBox(height: 10),
         DividedColumn(
           children: [
-            if (reward.minSpend != null) ...[
-              _DetailRow('Most you can save', '₱${reward.maxDiscount}'),
-              _DetailRow('Spend at least', '₱${reward.minSpend}'),
-            ],
-            _DetailRow('Points left after this', formatNumber(pointsLeft)),
-            _DetailRow('Use it before', state.expiryOf(reward)),
-            _DetailRow('Where to use it', '${store.name} only'),
+            _DetailRow('Most you can save', '₱$_maxSaving'),
+            _DetailRow('Spend at least', '₱$_minSpend'),
+            _DetailRow('Points left after this', formatNumber(_pointsLeft)),
+            _DetailRow('Use it before', _useBefore),
+            _DetailRow('Where to use it', '$_storeName only'),
           ],
         ),
         const SizedBox(height: 14),
-        AppButton(label: 'Get this reward', onPressed: () => Navigator.of(context).pop(true)),
+        AppButton(label: 'Get this reward', onPressed: () {}),
         const SizedBox(height: 4),
         AppButton(
           label: 'Not now',
           style: AppButtonStyle.text,
           height: 46,
           fontSize: 17,
-          onPressed: () => Navigator.of(context).pop(false),
+          onPressed: () => closeSheet(context),
         ),
       ],
     );

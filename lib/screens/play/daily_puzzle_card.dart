@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/sample_data.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/app_icon.dart';
@@ -12,11 +11,13 @@ class DailyPuzzleCard extends StatelessWidget {
     required this.isDone,
     required this.isGuest,
     required this.onTap,
+    this.points = 20,
   });
 
   final bool isDone;
   final bool isGuest;
   final VoidCallback onTap;
+  final int points;
 
   @override
   Widget build(BuildContext context) {
@@ -59,9 +60,9 @@ class DailyPuzzleCard extends StatelessWidget {
               ),
               if (!isDone) ...[
                 const SizedBox(width: 12),
-                const Tag(
-                  '+${SampleData.dailyPuzzlePoints} pts',
-                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                Tag(
+                  '+$points pts',
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   radius: 10,
                 ),
               ],
