@@ -1,0 +1,98 @@
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../data/app_state.dart';
+import '../../data/models.dart';
+import '../../data/sample_data.dart';
+import '../../theme/app_colors.dart';
+import '../../widgets/app_button.dart';
+import '../../widgets/app_sheet.dart';
+
+class AvatarSheet extends StatefulWidget {
+  const AvatarSheet({super.key});
+
+  @override
+  State<AvatarSheet> createState() => _AvatarSheetState();
+}
+
+class _AvatarSheetState extends State<AvatarSheet> {
+  late String _selected = AppStateScope.read(context).avatar ?? SampleData.avatars.first.asset;
+
+  void _save() {
+    AppStateScope.read(context).updateAvatar(_selected);
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppSheet(
+      title: 'Choose your avatar',
+      children: [
+        const SizedBox(height: 18),
+        GridView.count(
+          crossAxisCount: 3,
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+          childAspectRatio: 1.18,
+          shrinkWrap: true,
+          padding: EdgeInsets.zero,
+          physics: const NeverScrollableScrollPhysics(),
+          children: [
+            for (final avatar in SampleData.avatars)
+              _AvatarOption(
+                avatar: avatar,
+                isSelected: avatar.asset == _selected,
+                onTap: () => setState(() => _selected = avatar.asset),
+              ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        AppButton(label: 'Use this avatar', onPressed: _save),
+        const SizedBox(height: 4),
+        AppButton(
+          label: 'Cancel',
+          style: AppButtonStyle.text,
+          height: 46,
+          fontSize: 17,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ],
+    );
+  }
+}
+
+class _AvatarOption extends StatelessWidget {
+  const _AvatarOption({required this.avatar, required this.isSelected, required this.onTap});
+
+  final Avatar avatar;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: avatar.name,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Center(
+          child: AspectRatio(
+            aspectRatio: 1,
+            child: Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: isSelected ? AppColors.teal : AppColors.white, width: 4),
+              ),
+              child: SvgPicture.asset(avatar.asset),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

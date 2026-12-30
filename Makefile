@@ -10,3 +10,6 @@ analyze:
 
 test:
 	flutter test
+
+generate:
+	dart run build_runner build
